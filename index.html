@@ -87,7 +87,7 @@
 
           <section class="summary-grid" aria-label="Trip summary">
             <article class="summary-card total-card"><div class="summary-top"><span class="summary-label">TOTAL SPENT</span><span class="summary-icon">↗</span></div><div class="summary-value" id="totalSpent">₹0</div><div class="summary-foot"><span class="mini-bar"><i></i></span><span>Across <b id="expenseCount">0 expenses</b></span></div></article>
-            <article class="summary-card owes-card"><div class="summary-top"><span class="summary-label">YOU OWE</span><span class="summary-icon mint-icon">↓</span></div><div class="summary-value" id="youOwe">₹0</div><div class="summary-foot"><span class="status-dot mint-bg"></span><span id="oweCaption">You’re all settled up</span></div></article>
+            <article class="summary-card owes-card" id="openOweDetails" role="button" tabindex="0" aria-label="View who you owe"><div class="summary-top"><span class="summary-label">YOU OWE</span><span class="summary-icon mint-icon">↓</span></div><div class="summary-value" id="youOwe">₹0</div><div class="summary-foot"><span class="status-dot mint-bg"></span><span id="oweCaption">You’re all settled up</span></div></article>
             <article class="summary-card owed-card" id="openOwedDetails" role="button" tabindex="0" aria-label="View who owes you"><div class="summary-top"><span class="summary-label">YOU’RE OWED</span><span class="summary-icon coral-icon">↑</span></div><div class="summary-value" id="youAreOwed">₹0</div><div class="summary-foot"><span class="status-dot coral-bg"></span><span id="owedCaption">Nothing to collect yet</span></div></article>
           </section>
 
@@ -106,6 +106,7 @@
     </div>
 
     <dialog id="owedDialog" class="modal"><div class="modal-card compact-modal"><div class="modal-header"><div><div class="eyebrow">YOUR BALANCE</div><h2>Who owes you</h2></div><button type="button" class="close-button" data-close-dialog="owedDialog" aria-label="Close">×</button></div><p class="modal-copy">People who need to pay you back in this group.</p><div id="owedMemberList" class="owed-member-list"></div><div class="settle-empty" id="owedEmpty"><span>✓</span> No one owes you right now.</div></div></dialog>
+    <dialog id="oweDialog" class="modal"><div class="modal-card compact-modal"><div class="modal-header"><div><div class="eyebrow">YOUR BALANCE</div><h2>Who you owe</h2></div><button type="button" class="close-button" data-close-dialog="oweDialog" aria-label="Close">×</button></div><p class="modal-copy">People you need to pay back in this group.</p><div id="oweMemberList" class="owed-member-list"></div><div class="settle-empty" id="oweEmpty"><span>✓</span> You don’t owe anyone right now.</div></div></dialog>
     <dialog id="expenseDialog" class="modal">
       <form method="dialog" class="modal-card" id="expenseForm">
         <div class="modal-header"><div><div class="eyebrow">ADD TO THE LEDGER</div><h2>New expense</h2></div><button type="button" class="close-button" data-close-dialog="expenseDialog" aria-label="Close">×</button></div>
