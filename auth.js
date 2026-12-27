@@ -76,11 +76,11 @@
     if (!session?.refresh_token) return null;
     return api('token?grant_type=refresh_token', { body: { refresh_token: session.refresh_token } });
   }
-  window.roamUpdateAuthProfile = async ({ name, email }) => {
+  window.roamUpdateAuthProfile = async ({ name, email, phone }) => {
     const session = readSession();
     if (!session?.access_token) throw new Error('Sign in to update your account email.');
-    const updated = await api('user', { method: 'PUT', token: session.access_token, body: { email, data: { full_name: name } } });
-    if (session.user) session.user = { ...session.user, email: updated.email || session.user.email, user_metadata: { ...(session.user.user_metadata || {}), full_name: name } };
+    const updated = await api('user', { method: 'PUT', token: session.access_token, body: { email, data: { full_name: name, phone } } });
+    if (session.user) session.user = { ...session.user, email: updated.email || session.user.email, user_metadata: { ...(session.user.user_metadata || {}), full_name: name, phone } };
     localStorage.setItem(storageKey, JSON.stringify(session));
     return updated;
   };
