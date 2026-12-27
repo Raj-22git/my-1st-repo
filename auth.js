@@ -85,6 +85,22 @@
     return updated;
   };
 
+  window.roamDeleteAuthAccount = async () => {
+    const session = readSession();
+    if (!session?.access_token) throw new Error('Sign in again before deleting your account.');
+    const response = await fetch(`${config.url.replace(/\/$/, '')}/functions/v1/delete-account`, {
+      method: 'POST',
+      headers: { apikey: config.anonKey, Authorization: `Bearer ${session.access_token}` }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Could not delete your account.');
+    for (const key of [storageKey, 'roam-groups-v1', 'roam-active-group', 'roam-trip-ledger-v1']) {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    }
+    return result;
+  };
+
   document.querySelectorAll('[data-show-auth]').forEach(button => button.addEventListener('click', () => showScreen(button.dataset.showAuth)));
   document.querySelectorAll('[data-toggle-password]').forEach(button => button.addEventListener('click', () => {
     const input = document.getElementById(button.dataset.togglePassword);
