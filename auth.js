@@ -17,7 +17,16 @@
   function showScreen(name) {
     Object.entries(screens).forEach(([key, form]) => { form.hidden = key !== name; });
     Object.values(screens).forEach(form => form.querySelectorAll('.auth-message').forEach(node => { node.textContent = ''; node.className = 'auth-message'; }));
+    const verificationNotice = document.getElementById('verificationNotice');
+    if (verificationNotice) verificationNotice.hidden = true;
     if (!configured) setupNotice.hidden = false;
+  }
+  function showVerificationNotice(email) {
+    showScreen('signIn');
+    document.getElementById('signInEmail').value = email;
+    document.getElementById('verificationEmail').textContent = email;
+    document.getElementById('verificationResendMessage').textContent = '';
+    document.getElementById('verificationNotice').hidden = false;
   }
   function showApp(authenticated) {
     gate.hidden = true;
@@ -121,7 +130,10 @@
       const data = await api('token?grant_type=password', { body: { email, password } });
       writeSession(data);
       showApp(true);
-    } catch (error) { message('signInMessage', humanError(error)); }
+    } catch (error) {
+      if (/email not confirmed/i.test(String(error?.message || ''))) showVerificationNotice(email);
+      message('signInMessage', humanError(error));
+    }
   });
 
   document.getElementById('signUpForm').addEventListener('submit', async event => {
@@ -136,11 +148,22 @@
         writeSession(data);
         showApp(true);
       } else {
-        showScreen('signIn');
-        document.getElementById('signInEmail').value = email;
-        message('signInMessage', 'Account created. Check your inbox for the confirmation email, then sign in.', 'success');
+        showVerificationNotice(email);
       }
     } catch (error) { message('signUpMessage', humanError(error)); }
+  });
+
+  document.getElementById('resendConfirmation').addEventListener('click', async event => {
+    const button = event.currentTarget, email = document.getElementById('signInEmail').value.trim(), status = document.getElementById('verificationResendMessage');
+    if (!email) { status.textContent = 'Enter your email address first.'; return; }
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      await api('resend', { body: { type: 'signup', email } });
+      status.textContent = 'Confirmation email sent. Check your inbox and spam/junk folder.';
+    } catch (error) {
+      status.textContent = humanError(error);
+    } finally { button.disabled = false; }
   });
 
   document.getElementById('forgotForm').addEventListener('submit', async event => {
