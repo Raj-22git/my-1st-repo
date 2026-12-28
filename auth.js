@@ -94,7 +94,8 @@
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'Could not delete your account.');
-    for (const key of [storageKey, 'roam-groups-v1', 'roam-active-group', 'roam-trip-ledger-v1']) {
+    const accountKeys = session.user?.id ? [`roam-groups-v1:${session.user.id}`, `roam-active-group:${session.user.id}`] : [];
+    for (const key of [storageKey, 'roam-groups-v1', 'roam-active-group', 'roam-trip-ledger-v1', ...accountKeys]) {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
     }
